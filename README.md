@@ -1,6 +1,6 @@
 # web
 
-Веб-приложение Inspecto (T-501…T-504): Next.js 16 (App Router), React 19, TypeScript (strict), Tailwind CSS, TanStack Query, next-intl, клиент API `openapi-fetch` с типами из контракта (`api/`, тег `api-v0.7.1`).
+Веб-приложение Inspecto (T-501…T-504): Next.js 16 (App Router), React 19, TypeScript (strict), Tailwind CSS, TanStack Query, next-intl, клиент API `openapi-fetch` с типами из контракта (`api/`, тег `api-v0.9.0`).
 
 ## Устройство
 
@@ -37,5 +37,7 @@ docker run --rm -v "$(pwd -W):/web" -v inspecto-web-nm:/web/node_modules -w /web
 ```
 
 CI — общие шаблоны `platform`: `node.yml` (проверки, сборка, Playwright), `security.yml` (Gitleaks, CodeQL), `container.yml` (образ, непривилегированный пользователь, Trivy).
+
+Сквозной тест сметы `e2e/repair-estimate.live.spec.ts` требует живой стенд с адресом в `E2E_BASE_URL` и переменную `E2E_REPAIR_ESTIMATE=1`. Подключи в `core-service` тестовый прайс Воронежа через `CORE_REPAIR_PRICE_FILE` и запусти `npm run test:e2e -- e2e/repair-estimate.live.spec.ts`. [Тестовый прайс и настройка `core-service`](https://github.com/inspecto-system/core-service#предварительная-смета-ремонта)
 
 `AGENTS.md` создан `create-next-app` и поддерживается самим Next.js: в нём ссылка на документацию установленной версии (`node_modules/next/dist/docs/`).
