@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { DefectForm } from "@/inspections/defect-form";
+import { RepairEstimatePanel } from "@/inspections/repair-estimate-panel";
 import {
   inspectionApi,
   inspectionQueries,
@@ -81,7 +82,7 @@ export function RoomPanel({
     },
     onError,
   });
-  const categoryName = (id: string) => categories.data?.find((category) => category.id === id)?.name ?? "";
+  const categoryFor = (id: string) => categories.data?.find((category) => category.id === id);
 
   return (
     <div className="flex flex-col gap-6">
@@ -124,30 +125,38 @@ export function RoomPanel({
         )}
         {room.observations.length === 0 && <p className="text-muted-foreground">{t("none")}</p>}
         <ul className="flex flex-col gap-2">
-          {room.observations.map((observation) => (
-            <li key={observation.id} className="rounded-lg border p-3">
-              <p className="font-medium">{observation.defect.title}</p>
-              <p className="text-muted-foreground text-sm">
-                {categoryName(observation.defect.categoryId)} ·{" "}
-                {t(`group.${observation.defect.elementGroup}`)} · {t(`severityName.${observation.severity}`)}
-              </p>
-              <p
-                className={cn(
-                  "text-sm",
-                  observation.status === "OPEN" ? "text-destructive" : "text-green-700",
-                )}
-              >
-                {t(`status.${observation.status}`)}
-              </p>
-              <PhotoStrip
-                propertyId={observation.defect.propertyId}
-                observationId={observation.id}
-                photoIds={observation.photos.map((photo) => photo.photoId)}
-                editable={editable}
-                onChanged={onChanged}
-              />
-            </li>
-          ))}
+          {room.observations.map((observation) => {
+            const category = categoryFor(observation.defect.categoryId);
+            const code = category?.code;
+            return (
+              <li key={observation.id} className="rounded-lg border p-3">
+                <p className="font-medium">{observation.defect.title}</p>
+                <p className="text-muted-foreground text-sm">
+                  {category?.name ?? ""} · {t(`group.${observation.defect.elementGroup}`)} ·{" "}
+                  {t(`severityName.${observation.severity}`)}
+                </p>
+                <p
+                  className={cn(
+                    "text-sm",
+                    observation.status === "OPEN" ? "text-destructive" : "text-green-700",
+                  )}
+                >
+                  {t(`status.${observation.status}`)}
+                </p>
+                <PhotoStrip
+                  propertyId={observation.defect.propertyId}
+                  observationId={observation.id}
+                  photoIds={observation.photos.map((photo) => photo.photoId)}
+                  editable={editable}
+                  onChanged={onChanged}
+                />
+                {observation.defect.elementGroup === "WALLS" &&
+                  (code === "SPALLING" || code === "WALLPAPER") && (
+                    <RepairEstimatePanel key={code} defectId={observation.defect.id} category={code} />
+                  )}
+              </li>
+            );
+          })}
         </ul>
       </section>
     </div>

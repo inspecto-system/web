@@ -17,6 +17,8 @@ export type ElementGroup = Schemas["ElementGroup"];
 export type ObservationStatus = Schemas["ObservationStatus"];
 export type NewDefect = Schemas["CreateDefectRequest"];
 export type CategorySuggestions = Schemas["SuggestionResponse"];
+export type RepairEstimateRequest = Schemas["RepairEstimateRequest"];
+export type RepairEstimate = Schemas["RepairEstimate"];
 
 export const SEVERITIES: Severity[] = ["COSMETIC", "MINOR", "MAJOR", "CRITICAL"];
 export const ELEMENT_GROUPS: ElementGroup[] = [
@@ -119,6 +121,8 @@ export const inspectionApi = {
    * when the model is unsure or unavailable.
    */
   suggestCategories: (photoId: string) => unwrap(core.POST("/category-suggestions", { body: { photoId } })),
+  estimateRepair: (defectId: string, body: RepairEstimateRequest) =>
+    unwrap(core.POST("/defects/{defectId}/repair-estimate", { params: { path: { defectId } }, body })),
   /** A defect of an earlier inspection seen again: still open or confirmed resolved (ADR-004). */
   observe: (inspectionId: string, defectId: string, status: ObservationStatus) =>
     unwrap(
