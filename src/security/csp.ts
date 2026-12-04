@@ -14,6 +14,7 @@ export function contentSecurityPolicy(nonce: string, development: boolean): stri
     "img-src 'self' blob: data:",
     "font-src 'self'",
     "connect-src 'self'",
+    "worker-src 'none'",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

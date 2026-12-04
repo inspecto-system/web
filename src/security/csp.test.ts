@@ -16,6 +16,7 @@ describe("contentSecurityPolicy", () => {
 
     expect(policy.get("script-src")).toBe("'self' 'nonce-abc123' 'strict-dynamic'");
     expect(policy.get("style-src")).toBe("'self' 'nonce-abc123'");
+    expect(policy.get("worker-src")).toBe("'none'");
     expect(policy.get("object-src")).toBe("'none'");
     expect(policy.get("frame-ancestors")).toBe("'none'");
     expect(policy.get("connect-src")).toBe("'self'");
