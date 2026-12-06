@@ -290,6 +290,8 @@
     "open": "Open photo",
     "preview": "Defect photo",
     "remove": "Delete photo",
+    "trainingConfirm": "Allow training — {category}",
+    "trainingRevoke": "Withdraw training permission",
     "tooLarge": "The file is larger than {mb} MB"
   },
   "statistics": {

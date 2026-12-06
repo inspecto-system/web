@@ -79,3 +79,12 @@ export function removePhoto(observationId: string, photoId: string) {
     }),
   );
 }
+
+/** Confirms the currently chosen category or withdraws permission for this photo. */
+export function updatePhotoTrainingLabel(observationId: string, photoId: string, categoryId: string | null) {
+  const params = { path: { observationId, photoId } };
+  const path = "/observations/{observationId}/photos/{photoId}/training-label";
+  return unwrap(
+    categoryId ? core.PUT(path, { params, body: { categoryId } }) : core.DELETE(path, { params }),
+  );
+}
