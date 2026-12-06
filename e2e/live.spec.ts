@@ -74,6 +74,8 @@ test("register, see the empty dashboard, survive a reload, sign out, sign in aga
     .getByLabel("Выбрать фото дефекта", { exact: true })
     .setInputFiles(`${__dirname}/fixtures/room.jpg`);
   await expect(page.getByText(/Похоже на:|Подсказки нет/)).toBeVisible();
+  await expect(page.getByLabel("Категория", { exact: true })).toHaveValue("");
+  await page.getByLabel("Категория", { exact: true }).selectOption({ label: "Трещина" });
   await page.getByRole("button", { name: "Сохранить дефект" }).click();
   await expect(page.getByText("Трещина у окна")).toBeVisible();
   const thumbnail = page.getByRole("button", { name: "Открыть фото" }).locator("img");

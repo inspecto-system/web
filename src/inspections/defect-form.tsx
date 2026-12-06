@@ -45,12 +45,11 @@ export function DefectForm({ propertyId, roomId, item, onSubmit, onCancel }: Pro
   const [photo, setPhoto] = useState<PhotoChoice | null>(null);
 
   const active = (categories.data ?? []).filter((category) => category.active);
-  // A category of the element group is offered first; the inspector may choose any other.
-  const suggested = active.find((category) => category.elementGroup === group) ?? active[0];
-  const category = categoryId || suggested?.id || "";
+  const category = active.some((entry) => entry.id === categoryId) ? categoryId : "";
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!category) return;
     setBusy(true);
     setError(null);
     try {
@@ -115,6 +114,9 @@ export function DefectForm({ propertyId, roomId, item, onSubmit, onCancel }: Pro
             value={category}
             onChange={(e) => setCategoryId(e.target.value)}
           >
+            <option value="" disabled>
+              {t("chooseCategory")}
+            </option>
             {active.map((value) => (
               <option key={value.id} value={value.id}>
                 {value.name}

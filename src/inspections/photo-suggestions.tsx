@@ -45,8 +45,6 @@ export function PhotoSuggestions({ propertyId, categoryId, onPhoto, onCategory }
       setError(null);
       setAnswer(suggestions);
       onPhoto({ photoId: photo.id, suggestionId: suggestions.suggestionId });
-      const first = suggestions.items[0];
-      if (first) onCategory(first.categoryId);
     },
     onError: (failure) => setError(errors(errorKey(failure))),
   });

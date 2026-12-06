@@ -117,8 +117,8 @@ describe("InspectionView", () => {
     await userEvent.click(within(windows).getByRole("button", { name: "Дефект" }));
     const form = await screen.findByRole("form", { name: "Новый дефект" });
     expect(within(form).getByLabelText("Описание дефекта кратко")).toHaveValue("Окна: открывание");
-    // The category of the item's element group is offered first.
-    expect(within(form).getByLabelText("Категория")).toHaveValue("cat-crack");
+    expect(within(form).getByLabelText("Категория")).toHaveValue("");
+    await userEvent.selectOptions(within(form).getByLabelText("Категория"), "cat-crack");
     await userEvent.clear(within(form).getByLabelText("Описание дефекта кратко"));
     await userEvent.type(within(form).getByLabelText("Описание дефекта кратко"), "Трещина откоса");
     await userEvent.selectOptions(within(form).getByLabelText("Серьёзность"), "CRITICAL");

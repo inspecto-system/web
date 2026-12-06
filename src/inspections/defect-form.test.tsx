@@ -38,7 +38,7 @@ async function upload() {
 }
 
 describe("DefectForm with a photo (T-603)", () => {
-  it("suggests categories for the photo, preselects the first and sends the suggestion and photo", async () => {
+  it("offers categories without preselecting one and sends the inspector’s choice with the photo", async () => {
     const { requests } = fakeApi({
       ...session,
       "POST /category-suggestions": () =>
@@ -55,8 +55,9 @@ describe("DefectForm with a photo (T-603)", () => {
     await upload();
 
     const top = await screen.findByRole("button", { name: "Трещина — 81 %" });
-    expect(top).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByLabelText("Категория")).toHaveValue("cat-crack");
+    expect(top).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByLabelText("Категория")).toHaveValue("");
+    expect(screen.getByRole("button", { name: "Сохранить дефект" })).toBeDisabled();
     await userEvent.click(screen.getByRole("button", { name: "Пятно — 12 %" }));
     expect(screen.getByLabelText("Категория")).toHaveValue("cat-stain");
     await userEvent.type(screen.getByLabelText("Описание дефекта кратко"), "Пятно на потолке");
@@ -77,6 +78,7 @@ describe("DefectForm with a photo (T-603)", () => {
     await upload();
 
     expect(await screen.findByText(/Подсказки нет/)).toBeInTheDocument();
+    await userEvent.selectOptions(screen.getByLabelText("Категория"), "cat-paint");
     await userEvent.type(screen.getByLabelText("Описание дефекта кратко"), "Скол");
     await userEvent.click(screen.getByRole("button", { name: "Сохранить дефект" }));
 
@@ -86,10 +88,33 @@ describe("DefectForm with a photo (T-603)", () => {
     expect(photoId).toBe("photo-1");
   });
 
+  it("keeps the category selected before the photo is uploaded", async () => {
+    fakeApi({
+      ...session,
+      "POST /category-suggestions": () =>
+        json(200, {
+          suggestionId: "sug-1",
+          modelVersion: "m1",
+          items: [{ categoryId: "cat-stain", code: "STAIN", name: "Пятно", probability: 0.81 }],
+        }),
+    });
+    form();
+    await screen.findByRole("option", { name: "Покраска" });
+    await userEvent.selectOptions(screen.getByLabelText("Категория"), "cat-paint");
+    await upload();
+
+    expect(await screen.findByRole("button", { name: "Пятно — 81 %" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+    expect(screen.getByLabelText("Категория")).toHaveValue("cat-paint");
+  });
+
   it("sends neither photo nor suggestion when no photo was taken", async () => {
     fakeApi(session);
     const submit = form();
-    await waitFor(() => expect(screen.getByLabelText("Категория")).toHaveValue("cat-paint"));
+    await screen.findByRole("option", { name: "Покраска" });
+    await userEvent.selectOptions(screen.getByLabelText("Категория"), "cat-paint");
 
     await userEvent.type(screen.getByLabelText("Описание дефекта кратко"), "Трещина");
     await userEvent.click(screen.getByRole("button", { name: "Сохранить дефект" }));
