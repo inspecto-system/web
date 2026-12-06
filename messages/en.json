@@ -233,6 +233,7 @@
     "titleField": "Short description",
     "elementGroup": "Element",
     "category": "Category",
+    "chooseCategory": "Choose a category",
     "severity": "Severity",
     "description": "Details (optional)",
     "save": "Save defect",
