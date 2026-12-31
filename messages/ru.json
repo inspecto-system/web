@@ -290,6 +290,8 @@
     "open": "Открыть фото",
     "preview": "Фото дефекта",
     "remove": "Удалить фото",
+    "trainingConfirm": "Разрешить обучение — {category}",
+    "trainingRevoke": "Отозвать разрешение на обучение",
     "tooLarge": "Файл больше {mb} МБ"
   },
   "statistics": {

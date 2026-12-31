@@ -122,4 +122,30 @@ describe("PhotoStrip", () => {
     );
     expect(container).toBeEmptyDOMElement();
   });
+
+  it("confirms the category only for the selected photo, including after inspection completion", async () => {
+    const changed = vi.fn();
+    const { requests } = fakeApi({
+      ...session,
+      "PUT /observations/obs-1/photos/p2/training-label": () => new Response(null, { status: 204 }),
+    });
+    renderApp(
+      <PhotoStrip
+        propertyId="prop-1"
+        observationId="obs-1"
+        photoIds={["p1", "p2"]}
+        editable={false}
+        training={{ categoryId: "wallpaper", categoryName: "Дефект обоев", byPhotoId: {} }}
+        onChanged={changed}
+      />,
+    );
+
+    await userEvent.click(screen.getAllByRole("button", { name: "Открыть фото" })[1]);
+    expect(requests.some((request) => request.method === "PUT")).toBe(false);
+    await userEvent.click(screen.getByRole("button", { name: "Разрешить обучение — Дефект обоев" }));
+    await waitFor(() => expect(changed).toHaveBeenCalledOnce());
+    const confirmation = requests.find((request) => request.method === "PUT");
+    expect(confirmation?.url).toMatch(/\/photos\/p2\/training-label$/);
+    expect(await confirmation?.json()).toEqual({ categoryId: "wallpaper" });
+  });
 });

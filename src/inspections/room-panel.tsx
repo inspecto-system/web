@@ -148,6 +148,15 @@ export function RoomPanel({
                   observationId={observation.id}
                   photoIds={observation.photos.map((photo) => photo.photoId)}
                   editable={editable}
+                  training={
+                    category && {
+                      categoryId: category.id,
+                      categoryName: category.name,
+                      byPhotoId: Object.fromEntries(
+                        observation.photos.map((photo) => [photo.photoId, photo.trainingCategoryId]),
+                      ),
+                    }
+                  }
                   onChanged={onChanged}
                 />
                 {observation.defect.elementGroup === "WALLS" &&
