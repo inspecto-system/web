@@ -5,7 +5,13 @@ import { useTranslations } from "next-intl";
 import { useRef, useState, type ChangeEvent } from "react";
 import { errorKey } from "@/api/errors";
 import { Button } from "@/components/ui/button";
-import { addPhoto, photoQueries, removePhoto } from "@/photos/api";
+import { addPhoto, photoQueries, removePhoto, updatePhotoTrainingLabel } from "@/photos/api";
+
+interface TrainingLabels {
+  categoryId: string;
+  categoryName: string;
+  byPhotoId: Record<string, string | undefined>;
+}
 
 function Thumbnail({ photoId, onOpen }: { photoId: string; onOpen(): void }) {
   const t = useTranslations("photos");
@@ -40,12 +46,14 @@ export function PhotoStrip({
   observationId,
   photoIds,
   editable,
+  training,
   onChanged,
 }: {
   propertyId: string;
   observationId: string;
   photoIds: string[];
   editable: boolean;
+  training?: TrainingLabels;
   onChanged(): void;
 }) {
   const t = useTranslations("photos");
@@ -71,6 +79,16 @@ export function PhotoStrip({
     },
     onError: (failure) => setError(errors(errorKey(failure))),
   });
+  const trainingLabel = useMutation({
+    mutationFn: ({ photoId, categoryId }: { photoId: string; categoryId: string | null }) =>
+      updatePhotoTrainingLabel(observationId, photoId, categoryId),
+    onSuccess: () => {
+      setError(null);
+      onChanged();
+    },
+    onError: (failure) => setError(errors(errorKey(failure))),
+  });
+  const confirmedCategory = opened ? training?.byPhotoId[opened] : undefined;
 
   const max = limits.data?.maxPhotosPerObservation;
   const full = max !== undefined && photoIds.length >= max;
@@ -122,6 +140,26 @@ export function PhotoStrip({
       {opened && (
         <div className="flex flex-col items-start gap-2">
           <Preview photoId={opened} />
+          {training && confirmedCategory !== training.categoryId && (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={trainingLabel.isPending || remove.isPending}
+              onClick={() => trainingLabel.mutate({ photoId: opened, categoryId: training.categoryId })}
+            >
+              {t("trainingConfirm", { category: training.categoryName })}
+            </Button>
+          )}
+          {confirmedCategory && (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={trainingLabel.isPending || remove.isPending}
+              onClick={() => trainingLabel.mutate({ photoId: opened, categoryId: null })}
+            >
+              {t("trainingRevoke")}
+            </Button>
+          )}
           {editable && (
             <Button
               size="sm"
