@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { DefectForm } from "@/inspections/defect-form";
-import { RepairEstimatePanel } from "@/inspections/repair-estimate-panel";
+import { RepairPlan } from "@/inspections/repair-plan";
 import {
   inspectionApi,
   inspectionQueries,
@@ -159,10 +159,13 @@ export function RoomPanel({
                   }
                   onChanged={onChanged}
                 />
-                {observation.defect.elementGroup === "WALLS" &&
-                  (code === "SPALLING" || code === "WALLPAPER") && (
-                    <RepairEstimatePanel key={code} defectId={observation.defect.id} category={code} />
-                  )}
+                <RepairPlan
+                  key={code}
+                  observation={observation}
+                  category={code}
+                  editable={editable}
+                  onChanged={onChanged}
+                />
               </li>
             );
           })}

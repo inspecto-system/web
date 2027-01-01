@@ -13,7 +13,7 @@ async function addWallDefect(page: Page, title: string, category: string) {
   return card.getByRole("form", { name: "Предварительная смета ремонта" });
 }
 
-test("calculates plaster and wallpaper repairs from their defect cards", async ({ page }) => {
+test("confirms calculated repair plans and downloads the inspection PDF", async ({ page }, testInfo) => {
   test.setTimeout(60_000);
   await page.goto("/register");
   await page.getByLabel("Имя и фамилия").fill("Проверка сметы");
@@ -23,6 +23,7 @@ test("calculates plaster and wallpaper repairs from their defect cards", async (
   await page.getByRole("link", { name: "Добавить объект" }).click();
   await page.getByLabel("Название", { exact: true }).fill("Проверка ремонта");
   await page.getByLabel("Адрес").fill("Воронеж");
+  await page.getByLabel("Город", { exact: true }).fill("Воронеж");
   await page.getByRole("button", { name: "Создать объект" }).click();
   await page.getByRole("textbox", { name: "Название помещения" }).fill("Кухня");
   await page.getByRole("combobox", { name: "Тип помещения" }).selectOption("KITCHEN");
@@ -58,4 +59,36 @@ test("calculates plaster and wallpaper repairs from their defect cards", async (
   await wallpaper.getByLabel("Шаг рисунка, мм").fill("640");
   await wallpaper.getByRole("button", { name: "Рассчитать смету" }).click();
   await expect(wallpaper.getByText(/Предварительный итог.*8\s*959/)).toBeVisible();
+
+  for (const [title, work, material, total] of [
+    ["Скол на кухне", "Зашпаклевать скол", "Финишная шпаклёвка", /Предварительный итог.*1\s*830/],
+    ["Разрыв на стене", "Переклеить обои", "Клей для флизелиновых обоев", /Предварительный итог.*8\s*959/],
+  ] as const) {
+    const card = page.locator("li").filter({ has: page.getByText(title, { exact: true }) });
+    await card.getByRole("button", { name: "Подтвердить план ремонта" }).click();
+    const plan = card.getByRole("form", { name: "Подтвердить план ремонта" });
+    await plan.getByLabel("Работы").fill(work);
+    await plan.getByLabel("Материалы").fill(material);
+    await plan.getByLabel("Обоснование критичности").fill("Повреждена отделка стены");
+    await expect(plan.getByRole("checkbox", { name: "Приложить рассчитанную смету" })).toBeChecked();
+    await plan.getByRole("button", { name: "Сохранить план ремонта" }).click();
+    const saved = card.getByRole("region", { name: "Подтверждённый план ремонта" });
+    await expect(saved.getByText(work, { exact: true })).toBeVisible();
+    await expect(saved.getByText(material, { exact: true })).toBeVisible();
+    await expect(saved.getByText(total)).toBeVisible();
+  }
+
+  await page.reload();
+  await expect(page.getByRole("region", { name: "Подтверждённый план ремонта" })).toHaveCount(2);
+  await page.getByRole("button", { name: "Завершить осмотр" }).click();
+  await page.getByRole("button", { name: "Завершить", exact: true }).click();
+  const downloading = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Сформировать отчёт" }).click();
+  const pdf = await downloading;
+  expect(pdf.suggestedFilename()).toBe("inspection-2026-10-01.pdf");
+  const stream = await pdf.createReadStream();
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream) chunks.push(chunk as Buffer);
+  expect(Buffer.concat(chunks).subarray(0, 5).toString()).toBe("%PDF-");
+  await pdf.saveAs(testInfo.outputPath("inspection.pdf"));
 });
