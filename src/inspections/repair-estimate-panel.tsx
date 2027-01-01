@@ -56,7 +56,7 @@ function estimateRequest(scenario: Scenario, data: FormData): RepairEstimateRequ
   };
 }
 
-function EstimateResult({ estimate }: { estimate: RepairEstimate }) {
+export function EstimateResult({ estimate }: { estimate: RepairEstimate }) {
   const t = useTranslations("repairEstimate");
   const format = useFormatter();
   function amount(range: RepairEstimate["pricedSubtotal"]) {
@@ -113,9 +113,11 @@ function EstimateResult({ estimate }: { estimate: RepairEstimate }) {
 export function RepairEstimatePanel({
   defectId,
   category,
+  onPrepared,
 }: {
   defectId: string;
   category: "SPALLING" | "WALLPAPER";
+  onPrepared?(request: RepairEstimateRequest | undefined): void;
 }) {
   const t = useTranslations("repairEstimate");
   const errors = useTranslations("errors");
@@ -124,11 +126,13 @@ export function RepairEstimatePanel({
   const [scenario, setScenario] = useState<Scenario>(category === "SPALLING" ? "PLASTER" : "WALLPAPER_PANEL");
   const mutation = useMutation({
     mutationFn: (body: RepairEstimateRequest) => inspectionApi.estimateRepair(defectId, body),
+    onSuccess: (_, request) => onPrepared?.(request),
   });
   const plaster = scenario === "PLASTER";
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    onPrepared?.(undefined);
     mutation.mutate(estimateRequest(scenario, new FormData(event.currentTarget)));
   }
 
@@ -181,6 +185,7 @@ export function RepairEstimatePanel({
           aria-label={t("title")}
           onSubmit={submit}
           onChange={() => {
+            onPrepared?.(undefined);
             if (mutation.data || mutation.error) mutation.reset();
           }}
           className="grid gap-3 rounded-lg border p-3"

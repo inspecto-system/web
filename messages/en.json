@@ -61,6 +61,20 @@
     "lastInspection": "Last inspection",
     "compare": "Compare inspections →"
   },
+  "repairPlan": {
+    "saved": "Confirmed repair plan",
+    "edit": "Edit repair plan",
+    "open": "Confirm repair plan",
+    "onePerLine": "Enter one item per line.",
+    "work": "Work",
+    "materials": "Materials",
+    "severityReason": "Severity rationale",
+    "includeEstimate": "Attach the calculated estimate",
+    "replaceEstimate": "To include an estimate with the updated plan, recalculate and attach it.",
+    "save": "Save repair plan",
+    "cancel": "Cancel",
+    "invalid": "Enter at least one work item. You can enter up to 20 work items and 20 materials, with at most 300 characters per item."
+  },
   "repairEstimate": {
     "open": "Estimate repair",
     "close": "Hide estimate",
